@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotizador Bambu Lab A1 Combo | Pesos Colombianos (COP)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bambu: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            400: '#34d399',
+                            500: '#00ae42',
+                            600: '#009638',
+                            700: '#047857',
+                            900: '#064e3b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 174, 66, 0.35); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 174, 66, 0.65); }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+            #quotation-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+        }
+    </style>
+</head>
+<body class="min-h-full flex flex-col text-slate-800 antialiased selection:bg-bambu-500 selection:text-white pb-12">
+
+    <!-- Header Principal -->
+    <header class="no-print bg-slate-900 border-b border-slate-800 text-white sticky top-0 z-40 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-bambu-500 flex items-center justify-center text-white shadow-lg shadow-bambu-500/25 shrink-0">
+                    <i data-lucide="printer" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex flex-wrap items-center gap-2">
+                        Cotizador 3D Bambu A1
+                        <span class="text-[11px] px-2 py-0.5 rounded-full bg-bambu-500/20 text-bambu-400 border border-bambu-500/30 font-semibold">AMS Lite • COP</span>
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400">Calculadora de costos y presupuestos en pesos colombianos</p>
+                </div>
+            </div>
+
+            <!-- Acciones Rápidas -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-open-config" type="button" onclick="openConfigModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition cursor-pointer">
+                    <i data-lucide="settings" class="w-4 h-4 text-bambu-400"></i>
+                    <span>Ajustes & Parámetros</span>
+                </button>
+                <button id="btn-open-history" type="button" onclick="openHistoryModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition cursor-pointer">
+                    <i data-lucide="history" class="w-4 h-4 text-bambu-400"></i>
+                    <span>Historial</span>
+                </button>
+                <button id="btn-reset-form" type="button" onclick="resetCurrentForm()" class="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 text-xs font-semibold text-rose-300 border border-rose-800/50 transition cursor-pointer" title="Limpiar formulario actual">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Nuevo</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex-1 w-full">
+
+        <!-- Toast de Notificación -->
+        <div id="toast" class="fixed bottom-6 right-6 z-[100] transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl text-white font-medium text-sm bg-slate-900 border border-slate-700">
+            <i data-lucide="check-circle" class="w-5 h-5 text-bambu-400 shrink-0"></i>
+            <span id="toast-message">Listo</span>
+        </div>
+
+        <!-- Barra de Plantillas Rápidas -->
+        <div class="no-print mb-6 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <i data-lucide="sparkles" class="w-5 h-5 text-bambu-500"></i>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Plantillas Rápidas:</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="applyPreset('multi')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition cursor-pointer">
+                    🎨 Figura Multicolor (4 Colores + Purga)
+                </button>
+                <button type="button" onclick="applyPreset('mono')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200 transition cursor-pointer">
+                    ⚙️ Pieza Técnica Unicolor (PETG)
+                </button>
+                <button type="button" onclick="applyPreset('express')" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition cursor-pointer">
+                    ⚡ Llavero Express (PLA)
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Columna Izquierda: Entradas (7 cols) -->
+            <div class="no-print lg:col-span-7 space-y-6">
+
+                <!-- Datos Generales y Tiempo -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2 mb-4">
+                        <i data-lucide="tag" class="w-4 h-4 text-bambu-500"></i>
+                        Información del Pedido & Tiempo
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="job-title" class="block text-xs font-semibold text-slate-600 mb-1">Nombre de la Figura / Modelo</label>
+                            <input id="job-title" type="text" value="Dragón Articulado Multicolor" placeholder="Ej: Dragón Articulado" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-bambu-500 transition" oninput="calculate()">
+                        </div>
+                        <div>
+                            <label for="job-client" class="block text-xs font-semibold text-slate-600 mb-1">Cliente / Referencia</label>
+                            <input id="job-client" type="text" value="Cliente General" placeholder="Nombre del cliente" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-bambu-500 transition" oninput="calculate()">
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                                <i data-lucide="clock" class="w-4 h-4 text-bambu-500"></i>
+                                Tiempo de Impresión (Bambu Studio)
+                            </span>
+                            <span class="text-[11px] text-slate-400">Bambu Lab A1</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="flex items-center gap-2">
+                                <input id="print-hours" type="number" min="0" value="5" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-bambu-500 text-center font-bold" oninput="calculate()">
+                                <span class="text-xs font-semibold text-slate-500">Horas</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <input id="print-minutes" type="number" min="0" max="59" value="30" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-bambu-500 text-center font-bold" oninput="calculate()">
+                                <span class="text-xs font-semibold text-slate-500">Min</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filamentos Utilizados (AMS Lite) -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
+                                <i data-lucide="disc" class="w-4 h-4 text-bambu-500"></i>
+                                Filamentos Utilizados (AMS Lite)
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Selecciona la bobina y los gramos consumidos por cada color.</p>
+                        </div>
+                        <button id="btn-add-slot" type="button" onclick="addMaterialSlot()" class="px-3 py-1.5 rounded-lg bg-bambu-50 text-bambu-700 hover:bg-bambu-100 border border-bambu-200 text-xs font-bold flex items-center gap-1 transition cursor-pointer">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> + Agregar otro filamento / color
+                        </button>
+                    </div>
+
+                    <!-- Contenedor dinámico de ranuras -->
+                    <div id="material-slots-container" class="space-y-3"></div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                        <span>Peso neto piezas: <strong id="total-weight-display" class="text-slate-800">0 g</strong></span>
+                        <button id="btn-open-library" type="button" onclick="openFilamentLibraryModal()" class="text-bambu-600 hover:text-bambu-700 underline font-semibold flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="layers" class="w-3.5 h-3.5"></i> Gestionar Biblioteca de Filamentos
+                        </button>
+                    </div>
+
+                    <!-- Desperdicio por cambios de color (Purga / Poops) -->
+                    <div class="mt-4 pt-4 bg-amber-50/70 p-4 rounded-xl border border-amber-200">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+                                <i data-lucide="repeat" class="w-4 h-4 text-amber-600"></i>
+                                Desperdicio por Cambios de Color (Purga / Poops)
+                            </h3>
+                            <span id="purge-grams-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">0.0 g de purga</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="color-changes" class="block text-xs font-semibold text-slate-700 mb-1">Cambios de color en el modelo</label>
+                                <input id="color-changes" type="number" min="0" step="1" value="0" class="w-full px-3 py-2 text-sm rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold" oninput="calculate()">
+                            </div>
+                            <div>
+                                <label for="purge-grams-per-change" class="block text-xs font-semibold text-slate-700 mb-1">Gramos de purga por cambio (g)</label>
+                                <input id="purge-grams-per-change" type="number" min="0" max="15" step="0.1" value="1.5" class="w-full px-3 py-2 text-sm rounded-xl border border-amber-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-bold" oninput="syncPurgeSetting(this.value)">
+                            </div>
+                        </div>
+                        <p class="text-[11px] text-amber-800/90 mt-2.5 leading-relaxed">
+                            Se multiplica por el costo promedio por gramo (<strong>$/g</strong>) de las bobinas seleccionadas arriba. Si ya incluiste la purga dentro de los gramos de cada ranura, deja los cambios de color en <strong>0</strong>.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Mano de Obra y Extras -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <h2 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2 mb-4">
+                        <i data-lucide="wrench" class="w-4 h-4 text-bambu-500"></i>
+                        Mano de Obra & Insumos Adicionales
+                    </h2>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="labor-minutes" class="block text-xs font-semibold text-slate-600 mb-1">Tiempo dedicado de operador</label>
+                            <div class="flex items-center gap-2">
+                                <input id="labor-minutes" type="number" min="0" value="20" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-bambu-500 font-semibold" oninput="calculate()">
+                                <span class="text-xs text-slate-500 whitespace-nowrap">minutos</span>
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">Preparación en Bambu Studio, limpieza de cama, quitar soportes.</p>
+                        </div>
+                        <div>
+                            <label for="extra-hardware" class="block text-xs font-semibold text-slate-600 mb-1">Insumos adicionales / Empaque (COP)</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2 text-xs font-bold text-slate-400">$</span>
+                                <input id="extra-hardware" type="number" min="0" step="500" value="3000" class="w-full pl-7 pr-3 py-2 text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-bambu-500 font-semibold" oninput="calculate()">
+                            </div>
+                            <p class="text-[11px] text-slate-400 mt-1">Argollas, imanes, tornillería, caja o bolsa de entrega.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Columna Derecha: Tarjeta de Cotización (5 cols) -->
+            <div class="lg:col-span-5 space-y-5">
+
+                <div id="quotation-card" class="bg-white rounded-2xl border-2 border-slate-200 shadow-xl overflow-hidden">
+                    <div class="h-2 bg-gradient-to-r from-bambu-500 via-emerald-400 to-teal-500"></div>
+
+                    <div class="p-5 sm:p-6">
+                        <div class="flex justify-between items-start border-b border-slate-100 pb-4 mb-4 gap-2">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-extrabold tracking-widest text-bambu-600 uppercase bg-bambu-50 px-2 py-0.5 rounded">Cotización 3D • COP</span>
+                                <h3 id="card-piece-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-1 truncate">Dragón Articulado</h3>
+                                <p id="card-client-name" class="text-xs text-slate-500 truncate">Cliente: Cliente General</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span id="card-date" class="text-[11px] font-semibold text-slate-400 block"></span>
+                                <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full mt-1">
+                                    <i data-lucide="layers" class="w-3 h-3 text-bambu-500"></i> Bambu A1
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Métricas Rápidas -->
+                        <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-3 mb-5 text-center border border-slate-100">
+                            <div>
+                                <span class="text-[10px] text-slate-400 uppercase font-bold block">Tiempo</span>
+                                <span id="card-total-time" class="text-xs font-bold text-slate-700">5h 30m</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 uppercase font-bold block">Material Total</span>
+                                <span id="card-total-grams" class="text-xs font-bold text-slate-700">0 g</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 uppercase font-bold block">Energía</span>
+                                <span id="card-kwh-consumed" class="text-xs font-bold text-slate-700">0 kWh</span>
+                            </div>
+                        </div>
+
+                        <!-- Desglose -->
+                        <div class="space-y-2 text-xs text-slate-600 border-b border-slate-100 pb-4 mb-4">
+                            <div class="flex justify-between items-center">
+                                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Filamento consumido:</span>
+                                <span id="cost-filament" class="font-semibold text-slate-800">$ 0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-orange-500"></span> Purga / cambios de color <span id="card-purge-grams-label" class="text-[10px] text-slate-400">(0 g)</span>:</span>
+                                <span id="cost-purge" class="font-semibold text-slate-800">$ 0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Energía eléctrica (A1):</span>
+                                <span id="cost-energy" class="font-semibold text-slate-800">$ 0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Depreciación / desgaste:</span>
+                                <span id="cost-depreciation" class="font-semibold text-slate-800">$ 0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-purple-500"></span> Mano de obra:</span>
+                                <span id="cost-labor" class="font-semibold text-slate-800">$ 0</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-400"></span> Insumos extras:</span>
+                                <span id="cost-extras" class="font-semibold text-slate-800">$ 0</span>
+                            </div>
+
+                            <div class="pt-2 border-t border-dashed border-slate-200 flex justify-between items-center text-slate-700 font-semibold">
+                                <span>Costo Directo Base:</span>
+                                <span id="cost-subtotal-pure">$ 0</span>
+                            </div>
+
+                            <div class="flex justify-between items-center text-rose-600 text-[11px]">
+                                <span class="flex items-center gap-1">
+                                    <i data-lucide="alert-triangle" class="w-3 h-3"></i> Riesgo / merma (<span id="risk-percent-label">10%</span>):
+                                </span>
+                                <span id="cost-risk-addition" class="font-bold">+$ 0</span>
+                            </div>
+
+                            <div class="flex justify-between items-center bg-slate-100 px-2.5 py-1.5 rounded-lg text-slate-900 font-bold">
+                                <span>Costo Real de Fabricación:</span>
+                                <span id="cost-production-total">$ 0</span>
+                            </div>
+                        </div>
+
+                        <!-- Ganancia y Total -->
+                        <div class="space-y-2 mb-5">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-slate-500">Margen comercial (<span id="margin-percent-label" class="font-bold text-slate-700">40%</span>):</span>
+                                <span id="cost-profit-amount" class="font-bold text-emerald-600">+$ 0</span>
+                            </div>
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="text-slate-500">Impuesto / IVA (<span id="tax-percent-label" class="font-bold text-slate-700">0%</span>):</span>
+                                <span id="cost-tax-amount" class="font-semibold text-slate-700">+$ 0</span>
+                            </div>
+
+                            <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-4 rounded-xl shadow-lg mt-3 flex items-center justify-between">
+                                <div>
+                                    <span class="text-[10px] text-slate-300 font-bold uppercase tracking-wider block">Total a Cobrar</span>
+                                    <span class="text-xs text-bambu-400 font-medium">Pesos Colombianos (COP)</span>
+                                </div>
+                                <div class="text-right">
+                                    <span id="final-price-tag" class="text-2xl font-black tracking-tight text-white">$ 0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Acciones -->
+                        <div class="no-print space-y-2.5">
+                            <button type="button" onclick="copyWhatsAppQuote()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-sm transition cursor-pointer">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                Copiar Cotización para WhatsApp
+                            </button>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="saveQuoteToHistory()" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                    <i data-lucide="bookmark-plus" class="w-4 h-4 text-bambu-600"></i> Guardar en Historial
+                                </button>
+                                <button type="button" onclick="window.print()" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                                    <i data-lucide="printer" class="w-4 h-4 text-slate-600"></i> Imprimir / PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resumen de Fórmulas -->
+                <div class="no-print bg-white border border-slate-200 rounded-2xl p-4 text-xs text-slate-500">
+                    <h4 class="font-bold text-slate-700 mb-1 flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-4 h-4 text-bambu-500"></i> Fórmulas Aplicadas:
+                    </h4>
+                    <p class="leading-relaxed">
+                        • <strong>Filamento:</strong> Gramos × (Precio Bobina ÷ Peso Bobina).<br>
+                        • <strong>Purga:</strong> Cambios de color × Gramos/cambio × Promedio $/g.<br>
+                        • <strong>Energía:</strong> (Horas × Watts A1 ÷ 1000) × Tarifa kWh COP.<br>
+                        • <strong>Depreciación:</strong> Horas × Tarifa desgaste/hora.<br>
+                        • <strong>Riesgo & Margen:</strong> Costo directo × (1 + Riesgo%) × (1 + Margen%).
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL 1: Ajustes & Parámetros Globales -->
+    <div id="config-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-bambu-100 text-bambu-600 flex items-center justify-center">
+                        <i data-lucide="sliders" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">Ajustes & Parámetros (COP)</h3>
+                        <p class="text-xs text-slate-500">Todos los cambios se guardan automáticamente</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeConfigModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <label for="cfg-kwh-cost" class="block font-semibold text-slate-700 mb-1">Tarifa Energía (COP / kWh)</label>
+                    <input id="cfg-kwh-cost" type="number" step="10" min="0" value="850" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white font-bold" oninput="saveConfig()">
+                    <span class="text-[11px] text-slate-400 mt-1 block">Promedio Colombia: $750 – $950</span>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <label for="cfg-printer-watts" class="block font-semibold text-slate-700 mb-1">Consumo Bambu A1 (Watts)</label>
+                    <input id="cfg-printer-watts" type="number" min="10" max="600" value="140" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white font-bold" oninput="saveConfig()">
+                    <span class="text-[11px] text-slate-400 mt-1 block">Cama caliente + hotend (~140W)</span>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <label for="cfg-depreciation-hour" class="block font-semibold text-slate-700 mb-1">Depreciación / Desgaste (COP / h)</label>
+                    <input id="cfg-depreciation-hour" type="number" step="100" min="0" value="2500" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white font-bold" oninput="saveConfig()">
+                    <span class="text-[11px] text-slate-400 mt-1 block">Boquillas, correas, lubricante, amortización</span>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <label for="cfg-labor-hour" class="block font-semibold text-slate-700 mb-1">Mano de Obra (COP / hora)</label>
+                    <input id="cfg-labor-hour" type="number" step="500" min="0" value="14000" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white font-bold" oninput="saveConfig()">
+                    <span class="text-[11px] text-slate-400 mt-1 block">Valor de tu hora de trabajo</span>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <label for="cfg-risk-rate" class="block font-semibold text-slate-700 mb-1">Merma / Riesgo de Fallo (%)</label>
+                    <input id="cfg-risk-rate" type="number" min="0" max="100" value="10" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white font-bold" oninput="saveConfig()">
+                    <span class="text-[11px] text-slate-400 mt-1 block">Recomendado: 5% – 15%</span>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <label for="cfg-profit-margin" class="block font-semibold text-slate-700 mb-1">Margen Comercial (%)</label>
+                    <input id="cfg-profit-margin" type="number" min="0" max="500" value="40" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white font-bold text-emerald-600" oninput="saveConfig()">
+                    <span class="text-[11px] text-slate-400 mt-1 block">Ganancia sobre costo de producción</span>
+                </div>
+
+                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <label for="cfg-tax-rate" class="block font-semibold text-slate-700 mb-1">IVA / Impuesto (%)</label>
+                    <input id="cfg-tax-rate" type="number" min="0" max="100" value="0" class="w-full px-3 py-1.5 text-sm rounded-lg border border-slate-300 bg-white font-bold" oninput="saveConfig()">
+                    <span class="text-[11px] text-slate-400 mt-1 block">0% o 19% en Colombia</span>
+                </div>
+
+                <div class="bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+                    <label for="cfg-purge-grams" class="block font-semibold text-amber-900 mb-1">Purga por cambio (g)</label>
+                    <input id="cfg-purge-grams" type="number" min="0" max="15" step="0.1" value="1.5" class="w-full px-3 py-1.5 text-sm rounded-lg border border-amber-300 bg-white font-bold" oninput="saveConfig()">
+                    <span class="text-[11px] text-amber-800/80 mt-1 block">Promedio poops AMS Lite</span>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="restoreDefaultConfig()" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 text-xs font-semibold cursor-pointer">
+                    Restablecer Colombia
+                </button>
+                <button type="button" onclick="closeConfigModal()" class="px-5 py-2 rounded-xl bg-bambu-500 hover:bg-bambu-600 text-white text-xs font-bold shadow-md shadow-bambu-500/20 cursor-pointer">
+                    Guardar y Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Biblioteca de Filamentos -->
+    <div id="library-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <i data-lucide="disc" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">Biblioteca de Filamentos</h3>
+                        <p class="text-xs text-slate-500">Agrega, edita o elimina tus bobinas en COP</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeFilamentLibraryModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Formulario para agregar / editar filamento -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                <input id="edit-fil-id" type="hidden" value="">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+                    <div class="md:col-span-2">
+                        <label for="new-fil-name" class="block font-semibold text-slate-600 mb-1">Nombre / Color *</label>
+                        <input id="new-fil-name" type="text" placeholder="Ej: PLA Rojo Mate" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                    </div>
+                    <div>
+                        <label for="new-fil-brand" class="block font-semibold text-slate-600 mb-1">Marca</label>
+                        <input id="new-fil-brand" type="text" placeholder="Bambu / eSUN" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                    </div>
+                    <div>
+                        <label for="new-fil-material" class="block font-semibold text-slate-600 mb-1">Material</label>
+                        <select id="new-fil-material" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white">
+                            <option value="PLA">PLA</option>
+                            <option value="PETG">PETG</option>
+                            <option value="TPU">TPU</option>
+                            <option value="ABS/ASA">ABS/ASA</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="new-fil-color" class="block font-semibold text-slate-600 mb-1">Color</label>
+                        <input id="new-fil-color" type="color" value="#00ae42" class="w-full h-[32px] p-0.5 rounded-lg border border-slate-300 bg-white cursor-pointer">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs items-end">
+                    <div>
+                        <label for="new-fil-weight" class="block font-semibold text-slate-600 mb-1">Peso bobina (gramos)</label>
+                        <input id="new-fil-weight" type="number" min="100" step="50" value="1000" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                    </div>
+                    <div>
+                        <label for="new-fil-price" class="block font-semibold text-slate-600 mb-1">Precio bobina (COP) *</label>
+                        <input id="new-fil-price" type="number" min="1000" step="1000" placeholder="85000" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="btn-save-filament" type="button" onclick="addNewFilamentToLibrary()" class="flex-1 py-2 px-3 rounded-lg bg-bambu-500 hover:bg-bambu-600 text-white font-bold transition flex items-center justify-center gap-1 cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i> <span id="btn-save-filament-text">Añadir Bobina</span>
+                        </button>
+                        <button id="btn-cancel-edit-fil" type="button" onclick="cancelEditFilament()" class="hidden py-2 px-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold cursor-pointer">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Filamentos -->
+            <div class="border border-slate-200 rounded-xl overflow-x-auto">
+                <table class="w-full text-xs text-left min-w-[520px]">
+                    <thead class="bg-slate-100 text-slate-600 font-bold border-b border-slate-200">
+                        <tr>
+                            <th class="p-3">Filamento</th>
+                            <th class="p-3">Material / Marca</th>
+                            <th class="p-3">Peso</th>
+                            <th class="p-3">Precio</th>
+                            <th class="p-3">$/g</th>
+                            <th class="p-3 text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filament-table-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                </table>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button type="button" onclick="closeFilamentLibraryModal()" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 cursor-pointer">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Historial de Cotizaciones -->
+    <div id="history-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="history" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base">Historial de Cotizaciones</h3>
+                        <p class="text-xs text-slate-500">Guarda snapshots completos para consultar o recargar</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeHistoryModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="history-list-container" class="space-y-2.5"></div>
+
+            <div class="flex justify-between items-center pt-3 border-t border-slate-100">
+                <button type="button" onclick="clearAllHistory()" class="text-xs text-rose-600 hover:underline font-semibold cursor-pointer">
+                    Vaciar historial
+                </button>
+                <button type="button" onclick="closeHistoryModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 cursor-pointer">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Detalle de Cotización Histórica -->
+    <div id="history-detail-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-[60] flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-5 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-bambu-100 text-bambu-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="file-text" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-extrabold tracking-widest text-bambu-600 uppercase bg-bambu-50 px-2 py-0.5 rounded">Snapshot Histórico</span>
+                        <h3 id="detail-title" class="font-bold text-slate-900 text-lg mt-0.5">Título</h3>
+                        <p id="detail-meta" class="text-xs text-slate-500">Cliente • Fecha</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeHistoryDetailModal()" class="text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="history-detail-content" class="space-y-4 text-xs"></div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                <button id="detail-load-btn" type="button" class="px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Cargar en el cotizador
+                </button>
+                <div class="flex items-center gap-2">
+                    <button id="detail-whatsapp-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Copiar para WhatsApp
+                    </button>
+                    <button type="button" onclick="closeHistoryDetailModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 cursor-pointer">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Principal (100% libre de errores de sintaxis) -->
+    <script>
+        // --- CONFIGURACIÓN PREDETERMINADA (MERCADO COLOMBIANO - COP) ---
+        const DEFAULT_CONFIG = {
+            kwhCost: 850,            // COP por kWh
+            printerWatts: 140,       // Watts promedio Bambu Lab A1
+            depreciationHour: 2500,  // COP/hora desgaste y mantenimiento
+            laborHour: 14000,        // COP/hora mano de obra
+            riskRate: 10,            // 10% riesgo / merma
+            profitMargin: 40,        // 40% margen comercial
+            taxRate: 0,              // 0% o 19% IVA
+            purgeGramsPerChange: 1.5 // 1.5g promedio por cambio de color en AMS Lite
+        };
+
+        const INITIAL_FILAMENTS = [
+            { id: 'f1', name: 'Bambu PLA Basic Blanco', brand: 'Bambu Lab', material: 'PLA', price: 98000, weight: 1000, color: '#f8fafc' },
+            { id: 'f2', name: 'Bambu PLA Basic Negro', brand: 'Bambu Lab', material: 'PLA', price: 98000, weight: 1000, color: '#0f172a' },
+            { id: 'f3', name: 'Bambu PLA Basic Verde', brand: 'Bambu Lab', material: 'PLA', price: 98000, weight: 1000, color: '#00ae42' },
+            { id: 'f4', name: 'Bambu PLA Silk Dorado', brand: 'Bambu Lab', material: 'PLA', price: 98000, weight: 1000, color: '#eab308' },
+            { id: 'f5', name: 'eSUN / Sunlu PLA Gris', brand: 'eSUN/Sunlu', material: 'PLA', price: 78000, weight: 1000, color: '#64748b' },
+            { id: 'f6', name: 'PETG Negro / Gris', brand: 'eSUN', material: 'PETG', price: 82000, weight: 1000, color: '#334155' },
+            { id: 'f7', name: 'TPU 95A Flexible', brand: 'Polymaker', material: 'TPU', price: 145000, weight: 1000, color: '#38bdf8' }
+        ];
+
+        const STORAGE_KEYS = {
+            config: 'bambu_quoter_config_cop_v2',
+            filaments: 'bambu_quoter_filaments_cop_v2',
+            history: 'bambu_quoter_history_cop_v2'
+        };
+
+        // Estado global en memoria
+        let config = { ...DEFAULT_CONFIG };
+        let filaments = [];
+        let materialSlots = [];
+        let history = [];
+
+        // Formateador COP
+        function formatCOP(amount) {
+            const safeVal = Number.isFinite(amount) ? Math.round(amount) : 0;
+            return new Intl.NumberFormat('es-CO', {
+                style: 'currency',
+                currency: 'COP',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(safeVal);
+        }
+
+        function safeIcons() {
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        }
+
+        // Inicialización segura
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStoredData();
+            initDate();
+            bindModalBackdropAndEsc();
+            applyPreset('multi', true);
+            safeIcons();
+        });
+
+        function initDate() {
+            const el = document.getElementById('card-date');
+            if (el) {
+                el.innerText = new Date().toLocaleDateString('es-CO', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+            }
+        }
+
+        function bindModalBackdropAndEsc() {
+            const modalIds = ['config-modal', 'library-modal', 'history-modal', 'history-detail-modal'];
+            modalIds.forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('click', (e) => {
+                        if (e.target === el) {
+                            el.classList.add('hidden');
+                        }
+                    });
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeConfigModal();
+                    closeFilamentLibraryModal();
+                    closeHistoryModal();
+                    closeHistoryDetailModal();
+                }
+            });
+        }
+
+        // --- LOCALSTORAGE ---
+        function loadStoredData() {
+            try {
+                const storedConfig = localStorage.getItem(STORAGE_KEYS.config);
+                if (storedConfig) {
+                    config = { ...DEFAULT_CONFIG, ...JSON.parse(storedConfig) };
+                } else {
+                    config = { ...DEFAULT_CONFIG };
+                }
+
+                const storedFilaments = localStorage.getItem(STORAGE_KEYS.filaments);
+                if (storedFilaments) {
+                    const parsed = JSON.parse(storedFilaments);
+                    filaments = Array.isArray(parsed) && parsed.length > 0 ? parsed : [...INITIAL_FILAMENTS];
+                } else {
+                    filaments = [...INITIAL_FILAMENTS];
+                    saveFilaments();
+                }
+
+                const storedHistory = localStorage.getItem(STORAGE_KEYS.history);
+                if (storedHistory) {
+                    const parsedHist = JSON.parse(storedHistory);
+                    history = Array.isArray(parsedHist) ? parsedHist : [];
+                }
+            } catch (err) {
+                console.error('Error cargando localStorage:', err);
+                config = { ...DEFAULT_CONFIG };
+                filaments = [...INITIAL_FILAMENTS];
+                history = [];
+            }
+
+            syncConfigInputsFromState();
+        }
+
+        function syncConfigInputsFromState() {
+            const setVal = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.value = val;
+            };
+            setVal('cfg-kwh-cost', config.kwhCost);
+            setVal('cfg-printer-watts', config.printerWatts);
+            setVal('cfg-depreciation-hour', config.depreciationHour);
+            setVal('cfg-labor-hour', config.laborHour);
+            setVal('cfg-risk-rate', config.riskRate);
+            setVal('cfg-profit-margin', config.profitMargin);
+            setVal('cfg-tax-rate', config.taxRate);
+            setVal('cfg-purge-grams', config.purgeGramsPerChange);
+            setVal('purge-grams-per-change', config.purgeGramsPerChange);
+        }
+
+        function saveConfig() {
+            config.kwhCost = Math.max(0, parseFloat(document.getElementById('cfg-kwh-cost').value) || 0);
+            config.printerWatts = Math.max(1, parseFloat(document.getElementById('cfg-printer-watts').value) || 140);
+            config.depreciationHour = Math.max(0, parseFloat(document.getElementById('cfg-depreciation-hour').value) || 0);
+            config.laborHour = Math.max(0, parseFloat(document.getElementById('cfg-labor-hour').value) || 0);
+            config.riskRate = Math.max(0, parseFloat(document.getElementById('cfg-risk-rate').value) || 0);
+            config.profitMargin = Math.max(0, parseFloat(document.getElementById('cfg-profit-margin').value) || 0);
+            config.taxRate = Math.max(0, parseFloat(document.getElementById('cfg-tax-rate').value) || 0);
+            config.purgeGramsPerChange = Math.max(0, parseFloat(document.getElementById('cfg-purge-grams').value) || 0);
+
+            const mainPurgeInput = document.getElementById('purge-grams-per-change');
+            if (mainPurgeInput) mainPurgeInput.value = config.purgeGramsPerChange;
+
+            localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(config));
+            calculate();
+        }
+
+        function syncPurgeSetting(val) {
+            const parsed = Math.max(0, parseFloat(val) || 0);
+            config.purgeGramsPerChange = parsed;
+            const cfgPurge = document.getElementById('cfg-purge-grams');
+            if (cfgPurge) cfgPurge.value = parsed;
+            localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(config));
+            calculate();
+        }
+
+        function restoreDefaultConfig() {
+            config = { ...DEFAULT_CONFIG };
+            syncConfigInputsFromState();
+            localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(config));
+            calculate();
+            showToast('Parámetros de Colombia restaurados');
+        }
+
+        function saveFilaments() {
+            localStorage.setItem(STORAGE_KEYS.filaments, JSON.stringify(filaments));
+        }
+
+        // --- PLANTILLAS RÁPIDAS (PRESETS) ---
+        function applyPreset(type, silent = false) {
+            const f1 = filaments[0]?.id || '';
+            const f2 = filaments[1]?.id || f1;
+            const f3 = filaments[2]?.id || f1;
+            const f4 = filaments[3]?.id || f1;
+            const petg = filaments.find(f => (f.material || '').toUpperCase().includes('PETG'))?.id || f1;
+            const plaEsun = filaments.find(f => f.name.toLowerCase().includes('esun'))?.id || f1;
+
+            if (type === 'multi') {
+                document.getElementById('job-title').value = 'Figura Multicolor (4 Colores)';
+                document.getElementById('print-hours').value = 5;
+                document.getElementById('print-minutes').value = 30;
+                document.getElementById('labor-minutes').value = 25;
+                document.getElementById('extra-hardware').value = 3000;
+                document.getElementById('color-changes').value = 18;
+                materialSlots = [
+                    { id: 'slot_' + Date.now() + '_1', filamentId: f1, grams: 45 },
+                    { id: 'slot_' + Date.now() + '_2', filamentId: f2, grams: 25 },
+                    { id: 'slot_' + Date.now() + '_3', filamentId: f3, grams: 30 },
+                    { id: 'slot_' + Date.now() + '_4', filamentId: f4, grams: 15 }
+                ];
+            } else if (type === 'mono') {
+                document.getElementById('job-title').value = 'Pieza Técnica en PETG';
+                document.getElementById('print-hours').value = 3;
+                document.getElementById('print-minutes').value = 45;
+                document.getElementById('labor-minutes').value = 15;
+                document.getElementById('extra-hardware').value = 4000;
+                document.getElementById('color-changes').value = 0;
+                materialSlots = [
+                    { id: 'slot_' + Date.now() + '_1', filamentId: petg, grams: 85 }
+                ];
+            } else if (type === 'express') {
+                document.getElementById('job-title').value = 'Llavero Express (PLA)';
+                document.getElementById('print-hours').value = 0;
+                document.getElementById('print-minutes').value = 40;
+                document.getElementById('labor-minutes').value = 10;
+                document.getElementById('extra-hardware').value = 1500;
+                document.getElementById('color-changes').value = 2;
+                materialSlots = [
+                    { id: 'slot_' + Date.now() + '_1', filamentId: plaEsun, grams: 14 }
+                ];
+            }
+
+            renderMaterialSlots();
+            calculate();
+            if (!silent) showToast('Plantilla aplicada');
+        }
+
+        // --- RANURAS DE FILAMENTO (AMS LITE) ---
+        function addMaterialSlot(filamentId = '', grams = 30) {
+            const slotId = 'slot_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+            const chosenId = filamentId || (filaments[0] ? filaments[0].id : '');
+            materialSlots.push({ id: slotId, filamentId: chosenId, grams: grams });
+            renderMaterialSlots();
+            calculate();
+        }
+
+        function removeMaterialSlot(slotId) {
+            if (materialSlots.length <= 1) {
+                showToast('Debes tener al menos 1 filamento.');
+                return;
+            }
+            materialSlots = materialSlots.filter(s => s.id !== slotId);
+            renderMaterialSlots();
+            calculate();
+        }
+
+        function updateSlotFilament(slotId, newFilId) {
+            const slot = materialSlots.find(s => s.id === slotId);
+            if (slot) {
+                slot.filamentId = newFilId;
+                calculate();
+            }
+        }
+
+        function updateSlotGrams(slotId, newGrams) {
+            const slot = materialSlots.find(s => s.id === slotId);
+            if (slot) {
+                slot.grams = Math.max(0, parseFloat(newGrams) || 0);
+                calculate();
+            }
+        }
+
+        function renderMaterialSlots() {
+            const container = document.getElementById('material-slots-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            materialSlots.forEach((slot, index) => {
+                // Asegurar que la bobina exista
+                if (!filaments.some(f => f.id === slot.filamentId) && filaments[0]) {
+                    slot.filamentId = filaments[0].id;
+                }
+                const fil = filaments.find(f => f.id === slot.filamentId);
+                const swatchColor = fil?.color || '#00ae42';
+
+                const optionsHtml = filaments.map(f => {
+                    const selected = f.id === slot.filamentId ? 'selected' : '';
+                    const cpg = formatCOP(f.price / (f.weight || 1000));
+                    return `<option value="${f.id}" ${selected}>${f.name} (${f.material || 'PLA'} • ${cpg}/g)</option>`;
+                }).join('');
+
+                const row = document.createElement('div');
+                row.className = 'flex flex-col sm:flex-row sm:items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2 flex-1 min-w-0">
+                        <span class="w-7 h-7 rounded-lg border border-slate-300 flex items-center justify-center text-[11px] font-extrabold text-white shrink-0 shadow-sm" style="background-color: ${swatchColor}; text-shadow: 0 1px 2px rgba(0,0,0,0.6);">
+                            A${index + 1}
+                        </span>
+                        <select class="w-full px-2.5 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-bambu-500" onchange="updateSlotFilament('${slot.id}', this.value); renderMaterialSlots();">
+                            ${optionsHtml}
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2 justify-end shrink-0">
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" min="0" step="0.5" value="${slot.grams}" class="w-20 px-2.5 py-2 text-xs font-bold text-center rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-bambu-500" oninput="updateSlotGrams('${slot.id}', this.value)">
+                            <span class="text-xs font-semibold text-slate-500">g</span>
+                        </div>
+                        <button type="button" onclick="removeMaterialSlot('${slot.id}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer" title="Eliminar fila">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+
+            safeIcons();
+        }
+
+        // --- CÁLCULO PRINCIPAL ---
+        function calculate() {
+            const pieceTitle = (document.getElementById('job-title')?.value || '').trim() || 'Sin Título';
+            const clientName = (document.getElementById('job-client')?.value || '').trim() || 'Sin Cliente';
+
+            const printHours = Math.max(0, parseInt(document.getElementById('print-hours')?.value, 10) || 0);
+            const printMinutes = Math.max(0, parseInt(document.getElementById('print-minutes')?.value, 10) || 0);
+            const totalPrintHours = printHours + (printMinutes / 60);
+
+            const laborMinutes = Math.max(0, parseFloat(document.getElementById('labor-minutes')?.value) || 0);
+            const totalLaborHours = laborMinutes / 60;
+
+            const extraHardwareCost = Math.max(0, parseFloat(document.getElementById('extra-hardware')?.value) || 0);
+
+            let totalFilamentCost = 0;
+            let totalFilamentGrams = 0;
+            let costPerGramSum = 0;
+            let activeSpools = 0;
+            const filamentsSnapshot = [];
+
+            materialSlots.forEach(slot => {
+                const fil = filaments.find(f => f.id === slot.filamentId);
+                const g = Math.max(0, parseFloat(slot.grams) || 0);
+                totalFilamentGrams += g;
+                if (fil) {
+                    const weight = fil.weight || 1000;
+                    const costPerGram = fil.price / weight;
+                    const slotCost = g * costPerGram;
+                    totalFilamentCost += slotCost;
+                    costPerGramSum += costPerGram;
+                    activeSpools++;
+                    filamentsSnapshot.push({
+                        filamentId: fil.id,
+                        name: fil.name,
+                        brand: fil.brand || 'Genérico',
+                        material: fil.material || 'PLA',
+                        color: fil.color || '#00ae42',
+                        price: fil.price,
+                        weight: weight,
+                        grams: g,
+                        costPerGram: costPerGram,
+                        slotCost: slotCost
+                    });
+                }
+            });
+
+            const colorChanges = Math.max(0, parseInt(document.getElementById('color-changes')?.value, 10) || 0);
+            const purgeGramsPerChange = Math.max(0, parseFloat(document.getElementById('purge-grams-per-change')?.value) || 0);
+            const totalPurgeGrams = colorChanges * purgeGramsPerChange;
+            const avgCostPerGram = activeSpools > 0 ? (costPerGramSum / activeSpools) : 0;
+            const totalPurgeCost = totalPurgeGrams * avgCostPerGram;
+            const totalMaterialGrams = totalFilamentGrams + totalPurgeGrams;
+
+            const kwhConsumed = totalPrintHours * (config.printerWatts / 1000);
+            const totalEnergyCost = kwhConsumed * config.kwhCost;
+
+            const totalDepreciationCost = totalPrintHours * config.depreciationHour;
+            const totalLaborCost = totalLaborHours * config.laborHour;
+
+            const subtotalPure = totalFilamentCost + totalPurgeCost + totalEnergyCost + totalDepreciationCost + totalLaborCost + extraHardwareCost;
+            const riskAddition = subtotalPure * (config.riskRate / 100);
+            const totalProductionCost = subtotalPure + riskAddition;
+            const profitAmount = totalProductionCost * (config.profitMargin / 100);
+            const priceBeforeTax = totalProductionCost + profitAmount;
+            const taxAmount = priceBeforeTax * (config.taxRate / 100);
+            const finalPrice = Math.round(priceBeforeTax + taxAmount);
+
+            // Actualizar DOM
+            document.getElementById('card-piece-title').innerText = pieceTitle;
+            document.getElementById('card-client-name').innerText = `Cliente: ${clientName}`;
+            document.getElementById('card-total-time').innerText = `${printHours}h ${printMinutes}m`;
+            document.getElementById('card-total-grams').innerText = `${totalMaterialGrams.toFixed(1)} g`;
+            document.getElementById('total-weight-display').innerText = `${totalFilamentGrams.toFixed(1)} g${totalPurgeGrams > 0 ? ` (+${totalPurgeGrams.toFixed(1)} g purga)` : ''}`;
+            document.getElementById('purge-grams-badge').innerText = `${totalPurgeGrams.toFixed(1)} g de purga`;
+            document.getElementById('card-purge-grams-label').innerText = `(${totalPurgeGrams.toFixed(1)} g)`;
+            document.getElementById('card-kwh-consumed').innerText = `${kwhConsumed.toFixed(2)} kWh`;
+
+            document.getElementById('cost-filament').innerText = formatCOP(totalFilamentCost);
+            document.getElementById('cost-purge').innerText = formatCOP(totalPurgeCost);
+            document.getElementById('cost-energy').innerText = formatCOP(totalEnergyCost);
+            document.getElementById('cost-depreciation').innerText = formatCOP(totalDepreciationCost);
+            document.getElementById('cost-labor').innerText = formatCOP(totalLaborCost);
+            document.getElementById('cost-extras').innerText = formatCOP(extraHardwareCost);
+
+            document.getElementById('cost-subtotal-pure').innerText = formatCOP(subtotalPure);
+            document.getElementById('risk-percent-label').innerText = `${config.riskRate}%`;
+            document.getElementById('cost-risk-addition').innerText = `+${formatCOP(riskAddition)}`;
+            document.getElementById('cost-production-total').innerText = formatCOP(totalProductionCost);
+
+            document.getElementById('margin-percent-label').innerText = `${config.profitMargin}%`;
+            document.getElementById('cost-profit-amount').innerText = `+${formatCOP(profitAmount)}`;
+            document.getElementById('tax-percent-label').innerText = `${config.taxRate}%`;
+            document.getElementById('cost-tax-amount').innerText = `+${formatCOP(taxAmount)}`;
+            document.getElementById('final-price-tag').innerText = formatCOP(finalPrice);
+
+            return {
+                pieceTitle,
+                clientName,
+                printHours,
+                printMinutes,
+                totalPrintHours,
+                laborMinutes,
+                totalLaborHours,
+                kwhConsumed,
+                filamentsSnapshot,
+                totalFilamentGrams,
+                colorChanges,
+                purgeGramsPerChange,
+                totalPurgeGrams,
+                totalPurgeCost,
+                totalMaterialGrams,
+                totalFilamentCost,
+                totalEnergyCost,
+                totalDepreciationCost,
+                totalLaborCost,
+                extraHardwareCost,
+                subtotalPure,
+                riskAddition,
+                totalProductionCost,
+                profitAmount,
+                taxAmount,
+                finalPrice,
+                paramsSnapshot: { ...config, purgeGramsPerChange },
+                timestamp: new Date().toISOString()
+            };
+        }
+
+        // --- ACCIONES DE COTIZACIÓN ---
+        function buildWhatsAppText(data) {
+            const purgeNote = data.colorChanges > 0
+                ? `\n🎨 *Multicolor AMS:* ${data.colorChanges} cambios de color (+${data.totalPurgeGrams.toFixed(1)} g de purga incluidos)`
+                : '';
+            const totalWeight = data.totalMaterialGrams !== undefined ? data.totalMaterialGrams : (data.totalFilamentGrams || 0);
+            const dateText = data.timestamp ? new Date(data.timestamp).toLocaleDateString('es-CO') : new Date().toLocaleDateString('es-CO');
+
+            return `*COTIZACIÓN DE IMPRESIÓN 3D* 🇨🇴🖨️
+*Modelo:* ${data.pieceTitle}
+*Cliente:* ${data.clientName}
+---------------------------------
+⏱️ *Tiempo estimado:* ${data.printHours}h ${data.printMinutes}m
+⚖️ *Material total:* ${totalWeight.toFixed(1)} g (Bambu Lab A1 Combo)${purgeNote}
+✨ *Acabado:* Alta resolución / Calidad Bambu Lab
+---------------------------------
+💰 *PRECIO TOTAL:* *${formatCOP(data.finalPrice)} COP*
+---------------------------------
+_Cotización generada el ${dateText}. Precios en pesos colombianos (COP). Válida por 15 días._`;
+        }
+
+        function copyTextToClipboard(text, successMessage) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.focus();
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMessage);
+            } catch (e) {
+                showToast('No se pudo copiar automáticamente.');
+            }
+            document.body.removeChild(temp);
+        }
+
+        function copyWhatsAppQuote() {
+            const data = calculate();
+            copyTextToClipboard(buildWhatsAppText(data), '¡Cotización copiada para WhatsApp!');
+        }
+
+        function saveQuoteToHistory() {
+            const data = calculate();
+            history.unshift(data);
+            if (history.length > 50) history.pop();
+            localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(history));
+            showToast('Cotización guardada en el historial');
+        }
+
+        function resetCurrentForm() {
+            document.getElementById('job-title').value = 'Nueva Figura';
+            document.getElementById('job-client').value = '';
+            document.getElementById('print-hours').value = 1;
+            document.getElementById('print-minutes').value = 0;
+            document.getElementById('labor-minutes').value = 10;
+            document.getElementById('extra-hardware').value = 0;
+            document.getElementById('color-changes').value = 0;
+            materialSlots = [{ id: 'slot_' + Date.now(), filamentId: filaments[0]?.id || '', grams: 25 }];
+            renderMaterialSlots();
+            calculate();
+            showToast('Formulario reiniciado');
+        }
+
+        // --- MODALES ---
+        function openConfigModal() {
+            syncConfigInputsFromState();
+            document.getElementById('config-modal').classList.remove('hidden');
+            safeIcons();
+        }
+        function closeConfigModal() {
+            document.getElementById('config-modal').classList.add('hidden');
+        }
+
+        function openFilamentLibraryModal() {
+            cancelEditFilament();
+            renderFilamentTable();
+            document.getElementById('library-modal').classList.remove('hidden');
+            safeIcons();
+        }
+        function closeFilamentLibraryModal() {
+            document.getElementById('library-modal').classList.add('hidden');
+            renderMaterialSlots();
+            calculate();
+        }
+
+        function openHistoryModal() {
+            renderHistoryList();
+            document.getElementById('history-modal').classList.remove('hidden');
+            safeIcons();
+        }
+        function closeHistoryModal() {
+            document.getElementById('history-modal').classList.add('hidden');
+        }
+        function closeHistoryDetailModal() {
+            document.getElementById('history-detail-modal').classList.add('hidden');
+        }
+
+        // --- BIBLIOTECA DE FILAMENTOS (AGREGAR / EDITAR / ELIMINAR) ---
+        function renderFilamentTable() {
+            const tbody = document.getElementById('filament-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            filaments.forEach((fil) => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50 transition';
+                const weight = fil.weight || 1000;
+                const costPerG = formatCOP(fil.price / weight);
+                const colorHex = fil.color || '#00ae42';
+
+                tr.innerHTML = `
+                    <td class="p-3 font-semibold text-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full border border-slate-300 shrink-0" style="background-color: ${colorHex};"></span>
+                            <span>${fil.name}</span>
+                        </div>
+                    </td>
+                    <td class="p-3 text-slate-500"><span class="font-bold text-slate-700">${fil.material || 'PLA'}</span> • ${fil.brand || 'Genérico'}</td>
+                    <td class="p-3">${weight} g</td>
+                    <td class="p-3 font-bold">${formatCOP(fil.price)}</td>
+                    <td class="p-3 text-slate-500">${costPerG}/g</td>
+                    <td class="p-3 text-right whitespace-nowrap">
+                        <button type="button" onclick="editFilament('${fil.id}')" class="text-blue-600 hover:text-blue-800 p-1 mr-1 cursor-pointer" title="Editar">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="deleteFilament('${fil.id}')" class="text-rose-500 hover:text-rose-700 p-1 cursor-pointer" title="Eliminar">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            safeIcons();
+        }
+
+        function addNewFilamentToLibrary() {
+            const editId = document.getElementById('edit-fil-id').value.trim();
+            const name = document.getElementById('new-fil-name').value.trim();
+            const brand = document.getElementById('new-fil-brand').value.trim() || 'Genérico';
+            const material = document.getElementById('new-fil-material').value || 'PLA';
+            const color = document.getElementById('new-fil-color').value || '#00ae42';
+            const weight = Math.max(50, parseFloat(document.getElementById('new-fil-weight').value) || 1000);
+            const price = parseFloat(document.getElementById('new-fil-price').value);
+
+            if (!name || isNaN(price) || price <= 0) {
+                showToast('Ingresa un nombre y un precio válido en COP.');
+                return;
+            }
+
+            if (editId) {
+                const idx = filaments.findIndex(f => f.id === editId);
+                if (idx !== -1) {
+                    filaments[idx] = { ...filaments[idx], name, brand, material, color, weight, price };
+                    showToast('Bobina actualizada correctamente');
+                }
+            } else {
+                filaments.push({
+                    id: 'fil_' + Date.now(),
+                    name,
+                    brand,
+                    material,
+                    color,
+                    weight,
+                    price
+                });
+                showToast('Nueva bobina agregada a la biblioteca');
+            }
+
+            saveFilaments();
+            cancelEditFilament();
+            renderFilamentTable();
+            renderMaterialSlots();
+            calculate();
+        }
+
+        function editFilament(id) {
+            const fil = filaments.find(f => f.id === id);
+            if (!fil) return;
+            document.getElementById('edit-fil-id').value = fil.id;
+            document.getElementById('new-fil-name').value = fil.name;
+            document.getElementById('new-fil-brand').value = fil.brand || '';
+            document.getElementById('new-fil-material').value = fil.material || 'PLA';
+            document.getElementById('new-fil-color').value = fil.color || '#00ae42';
+            document.getElementById('new-fil-weight').value = fil.weight || 1000;
+            document.getElementById('new-fil-price').value = fil.price;
+
+            document.getElementById('btn-save-filament-text').innerText = 'Guardar Cambios';
+            document.getElementById('btn-cancel-edit-fil').classList.remove('hidden');
+        }
+
+        function cancelEditFilament() {
+            document.getElementById('edit-fil-id').value = '';
+            document.getElementById('new-fil-name').value = '';
+            document.getElementById('new-fil-brand').value = '';
+            document.getElementById('new-fil-material').value = 'PLA';
+            document.getElementById('new-fil-color').value = '#00ae42';
+            document.getElementById('new-fil-weight').value = 1000;
+            document.getElementById('new-fil-price').value = '';
+
+            document.getElementById('btn-save-filament-text').innerText = 'Añadir Bobina';
+            document.getElementById('btn-cancel-edit-fil').classList.add('hidden');
+        }
+
+        function deleteFilament(id) {
+            if (filaments.length <= 1) {
+                showToast('Debes conservar al menos 1 filamento.');
+                return;
+            }
+            filaments = filaments.filter(f => f.id !== id);
+            saveFilaments();
+            renderFilamentTable();
+            renderMaterialSlots();
+            calculate();
+            showToast('Bobina eliminada');
+        }
+
+        // --- HISTORIAL DETALLADO ---
+        function renderHistoryList() {
+            const container = document.getElementById('history-list-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (history.length === 0) {
+                container.innerHTML = '<p class="text-center text-xs text-slate-400 py-8">Aún no has guardado cotizaciones.</p>';
+                return;
+            }
+
+            history.forEach((item, idx) => {
+                const dateStr = new Date(item.timestamp).toLocaleDateString('es-CO', {
+                    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit'
+                });
+                const totalWeight = (item.totalMaterialGrams !== undefined ? item.totalMaterialGrams : (item.totalFilamentGrams || 0)).toFixed(1);
+
+                const card = document.createElement('div');
+                card.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white transition text-xs';
+                card.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <h4 class="font-bold text-slate-800 truncate">${item.pieceTitle}</h4>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${item.clientName || 'Sin cliente'} • ${dateStr} • ${totalWeight} g</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 shrink-0">
+                        <span class="font-extrabold text-sm text-bambu-600 mr-1">${formatCOP(item.finalPrice)}</span>
+                        <button type="button" onclick="viewHistoryDetail(${idx})" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i> Ver detalle
+                        </button>
+                        <button type="button" onclick="loadHistoryIntoQuoter(${idx})" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[11px] font-semibold flex items-center gap-1 cursor-pointer">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Cargar
+                        </button>
+                        <button type="button" onclick="deleteHistoryItem(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" title="Eliminar">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            safeIcons();
+        }
+
+        function viewHistoryDetail(index) {
+            const item = history[index];
+            if (!item) return;
+
+            const dateStr = new Date(item.timestamp).toLocaleDateString('es-CO', {
+                day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+            document.getElementById('detail-title').innerText = item.pieceTitle || 'Sin título';
+            document.getElementById('detail-meta').innerText = `Cliente: ${item.clientName || 'N/A'} • Guardado el ${dateStr}`;
+
+            const params = item.paramsSnapshot || config;
+            const list = item.filamentsSnapshot || [];
+            const totalWeight = item.totalMaterialGrams !== undefined ? item.totalMaterialGrams : (item.totalFilamentGrams || 0);
+            const laborMins = item.laborMinutes !== undefined ? item.laborMinutes : Math.round((item.totalLaborHours || 0) * 60);
+            const kwh = item.kwhConsumed !== undefined ? item.kwhConsumed : ((item.totalPrintHours || 0) * ((params.printerWatts || 140) / 1000));
+
+            const filRows = list.length > 0
+                ? list.map((f, i) => `
+                    <tr class="border-t border-slate-100">
+                        <td class="py-1.5 px-2 font-semibold text-slate-800">A${i + 1}: ${f.name} <span class="text-slate-400 font-normal">(${f.material || 'PLA'})</span></td>
+                        <td class="py-1.5 px-2 text-right">${f.grams} g</td>
+                        <td class="py-1.5 px-2 text-right text-slate-500">${formatCOP(f.price)}</td>
+                        <td class="py-1.5 px-2 text-right font-bold text-slate-800">${formatCOP(f.slotCost)}</td>
+                    </tr>
+                `).join('')
+                : `<tr><td colspan="4" class="py-2 px-2 text-center text-slate-400">Sin detalle de bobinas</td></tr>`;
+
+            document.getElementById('history-detail-content').innerHTML = `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+                    <div><span class="text-[10px] text-slate-400 uppercase font-bold block">Tiempo</span><span class="font-bold text-slate-800">${item.printHours || 0}h ${item.printMinutes || 0}m</span></div>
+                    <div><span class="text-[10px] text-slate-400 uppercase font-bold block">Mano de Obra</span><span class="font-bold text-slate-800">${laborMins} min</span></div>
+                    <div><span class="text-[10px] text-slate-400 uppercase font-bold block">Peso Total</span><span class="font-bold text-slate-800">${totalWeight.toFixed(1)} g</span></div>
+                    <div><span class="text-[10px] text-slate-400 uppercase font-bold block">Energía</span><span class="font-bold text-slate-800">${kwh.toFixed(2)} kWh</span></div>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl overflow-hidden">
+                    <div class="bg-slate-100 px-3 py-2 font-bold text-slate-700 flex justify-between">
+                        <span>Filamentos Utilizados</span>
+                        <span class="text-bambu-700">${formatCOP(item.totalFilamentCost || 0)}</span>
+                    </div>
+                    <table class="w-full text-[11px]">
+                        <thead class="bg-slate-50 text-slate-500">
+                            <tr>
+                                <th class="py-1.5 px-2 text-left">Bobina</th>
+                                <th class="py-1.5 px-2 text-right">Peso</th>
+                                <th class="py-1.5 px-2 text-right">Precio Rollo</th>
+                                <th class="py-1.5 px-2 text-right">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>${filRows}</tbody>
+                    </table>
+                </div>
+
+                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="font-bold text-amber-900 block">Purga / Cambios de Color</span>
+                        <span class="text-[11px] text-amber-800">${item.colorChanges || 0} cambios × ${item.purgeGramsPerChange ?? params.purgeGramsPerChange ?? 1.5} g = <strong>${(item.totalPurgeGrams || 0).toFixed(1)} g</strong></span>
+                    </div>
+                    <span class="font-bold text-amber-900">${formatCOP(item.totalPurgeCost || 0)}</span>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-3 bg-slate-50">
+                    <h4 class="font-bold text-slate-700 mb-2">Parámetros Aplicados al Cotizar</h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-slate-600">
+                        <div>kWh: <strong class="text-slate-800">${formatCOP(params.kwhCost)}</strong></div>
+                        <div>Potencia: <strong class="text-slate-800">${params.printerWatts} W</strong></div>
+                        <div>Deprec./h: <strong class="text-slate-800">${formatCOP(params.depreciationHour)}</strong></div>
+                        <div>Mano obra/h: <strong class="text-slate-800">${formatCOP(params.laborHour)}</strong></div>
+                        <div>Riesgo: <strong class="text-slate-800">${params.riskRate}%</strong></div>
+                        <div>Margen: <strong class="text-slate-800">${params.profitMargin}%</strong></div>
+                        <div>IVA: <strong class="text-slate-800">${params.taxRate}%</strong></div>
+                        <div>Extras: <strong class="text-slate-800">${formatCOP(item.extraHardwareCost || 0)}</strong></div>
+                    </div>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl p-3.5 space-y-1.5 text-slate-600">
+                    <h4 class="font-bold text-slate-800 mb-2">Desglose Financiero Completo</h4>
+                    <div class="flex justify-between"><span>Filamento:</span><span class="font-semibold text-slate-800">${formatCOP(item.totalFilamentCost || 0)}</span></div>
+                    <div class="flex justify-between"><span>Purga:</span><span class="font-semibold text-slate-800">${formatCOP(item.totalPurgeCost || 0)}</span></div>
+                    <div class="flex justify-between"><span>Energía:</span><span class="font-semibold text-slate-800">${formatCOP(item.totalEnergyCost || 0)}</span></div>
+                    <div class="flex justify-between"><span>Depreciación:</span><span class="font-semibold text-slate-800">${formatCOP(item.totalDepreciationCost || 0)}</span></div>
+                    <div class="flex justify-between"><span>Mano de obra:</span><span class="font-semibold text-slate-800">${formatCOP(item.totalLaborCost || 0)}</span></div>
+                    <div class="flex justify-between"><span>Insumos extras:</span><span class="font-semibold text-slate-800">${formatCOP(item.extraHardwareCost || 0)}</span></div>
+                    <div class="flex justify-between pt-1.5 border-t border-dashed border-slate-200 font-semibold text-slate-700"><span>Costo directo base:</span><span>${formatCOP(item.subtotalPure || 0)}</span></div>
+                    <div class="flex justify-between text-rose-600"><span>Riesgo / merma (${params.riskRate}%):</span><span class="font-bold">+${formatCOP(item.riskAddition || 0)}</span></div>
+                    <div class="flex justify-between bg-slate-100 px-2 py-1 rounded font-bold text-slate-900"><span>Costo real producción:</span><span>${formatCOP(item.totalProductionCost || 0)}</span></div>
+                    <div class="flex justify-between text-emerald-700"><span>Margen (${params.profitMargin}%):</span><span class="font-bold">+${formatCOP(item.profitAmount || 0)}</span></div>
+                    <div class="flex justify-between"><span>IVA (${params.taxRate}%):</span><span class="font-semibold text-slate-800">+${formatCOP(item.taxAmount || 0)}</span></div>
+                    <div class="flex justify-between items-center bg-slate-900 text-white px-3 py-2.5 rounded-xl mt-2">
+                        <span class="font-bold uppercase tracking-wider text-[11px]">Total a Cobrar</span>
+                        <span class="text-lg font-black">${formatCOP(item.finalPrice || 0)}</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('detail-load-btn').onclick = () => loadHistoryIntoQuoter(index);
+            document.getElementById('detail-whatsapp-btn').onclick = () => copyTextToClipboard(buildWhatsAppText(item), '¡Cotización histórica copiada para WhatsApp!');
+
+            document.getElementById('history-detail-modal').classList.remove('hidden');
+            safeIcons();
+        }
+
+        function loadHistoryIntoQuoter(index) {
+            const item = history[index];
+            if (!item) return;
+
+            document.getElementById('job-title').value = item.pieceTitle || '';
+            document.getElementById('job-client').value = item.clientName || '';
+            document.getElementById('print-hours').value = item.printHours ?? 0;
+            document.getElementById('print-minutes').value = item.printMinutes ?? 0;
+            document.getElementById('labor-minutes').value = item.laborMinutes ?? Math.round((item.totalLaborHours || 0) * 60);
+            document.getElementById('extra-hardware').value = item.extraHardwareCost || 0;
+            document.getElementById('color-changes').value = item.colorChanges || 0;
+
+            if (item.paramsSnapshot) {
+                config = { ...DEFAULT_CONFIG, ...item.paramsSnapshot };
+                syncConfigInputsFromState();
+                localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(config));
+            }
+
+            if (Array.isArray(item.filamentsSnapshot) && item.filamentsSnapshot.length > 0) {
+                materialSlots = item.filamentsSnapshot.map((f, i) => {
+                    let exists = filaments.find(lib => lib.id === f.filamentId);
+                    if (!exists) {
+                        exists = {
+                            id: f.filamentId || ('hist_' + Date.now() + '_' + i),
+                            name: f.name,
+                            brand: f.brand || 'Histórico',
+                            material: f.material || 'PLA',
+                            color: f.color || '#00ae42',
+                            price: f.price,
+                            weight: f.weight || 1000
+                        };
+                        filaments.push(exists);
+                        saveFilaments();
+                    }
+                    return { id: 'slot_' + Date.now() + '_' + i, filamentId: exists.id, grams: f.grams };
+                });
+            }
+
+            renderMaterialSlots();
+            calculate();
+            closeHistoryDetailModal();
+            closeHistoryModal();
+            showToast('Cotización cargada en el formulario');
+        }
+
+        function deleteHistoryItem(index) {
+            history.splice(index, 1);
+            localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(history));
+            renderHistoryList();
+            showToast('Cotización eliminada');
+        }
+
+        function clearAllHistory() {
+            history = [];
+            localStorage.removeItem(STORAGE_KEYS.history);
+            renderHistoryList();
+            showToast('Historial vaciado');
+        }
+
+        // --- TOAST ---
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toast-message');
+            if (!toast || !msg) return;
+            msg.innerText = message;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
